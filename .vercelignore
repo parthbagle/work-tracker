@@ -1,0 +1,10 @@
+README.md
+supabase.sql
+fix-permissions.sql
+add-admin-role.sql
+remove-lead-role.sql
+add-admin-delete.sql
+approval-update.sql
+delete-user.sql
+link-email.sql
+.claude

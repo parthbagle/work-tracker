@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Work Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e6ecec);--mute:light-dark(#5b6168,#9aa7a8);
+--rule:light-dark(#dfe3e6,#24333a);--teal:light-dark(#0b5d63,#4fb3b8);--band:light-dark(#0b5d63,#0a3f43);
+--soft:light-dark(#f3f7f7,#121e21);--warn:light-dark(#9a3b12,#f0a37f);--ok:light-dark(#1f6b3a,#7fd19b);--card:light-dark(#fff,#101a1d)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
+.mast{background:var(--band);color:#fff}
+.mast .in,.wrap{max-width:1240px;margin:0 auto}
+.mast h1{font-size:clamp(30px,4vw,44px)}
+.mast p{margin:6px 0 0;opacity:.85}
+.who{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;background:rgba(255,255,255,.16)}
+.linkbtn{background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:8px;padding:4px 12px;font:500 14px Inter,sans-serif;cursor:pointer;min-height:36px}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--rule);padding:0 max(5vw,16px);position:sticky;top:0;background:var(--bg);z-index:2}
+.tabs button{flex:none;border:0;background:none;color:var(--mute);font:500 15px Inter,sans-serif;padding:14px;min-height:48px;border-bottom:3px solid transparent;cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--teal)}
+.badge{background:var(--warn);color:#fff;border-radius:99px;font-size:12px;padding:1px 7px;margin-left:6px}
+.view{display:none}.view.on{display:block}
+h2{font-size:30px;margin-bottom:6px}
+.sub{color:var(--mute);margin:0 0 20px}
+label{display:block;font-size:14px;font-weight:600;margin:16px 0 6px}
+input,select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:10px 12px;min-height:44px;width:100%}
+textarea{min-height:84px;resize:vertical}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.btn{font:600 15px Inter,sans-serif;border-radius:8px;min-height:44px;padding:0 18px;cursor:pointer;border:1px solid var(--teal);background:var(--teal);color:#fff}
+.btn.ghost{background:transparent;color:var(--teal)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.danger{color:var(--warn);border-color:var(--warn)}
+.btn.danger.armed{background:var(--warn);color:#fff}
+.linkdel{background:none;border:0;padding:0;color:var(--warn);font:inherit;text-decoration:underline;cursor:pointer;min-height:auto}
+.linkdel.armed{font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.task{display:grid;grid-template-columns:minmax(0,1fr) 150px 90px 44px;gap:8px;margin-bottom:8px}
+.task .x{border:1px solid var(--rule);background:none;border-radius:8px;color:var(--mute);cursor:pointer;font-size:20px}
+.form{max-width:860px}
+.msg{min-height:24px;color:var(--mute);font-size:14px}
+.err{color:var(--warn)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:10px;overflow:hidden;margin:18px 0 24px}
+.stats div{background:var(--card);padding:14px 16px}
+.stats b{display:block;font:400 clamp(26px,3.4vw,36px) "Libre Caslon Text",serif}
+.stats span{color:var(--mute);font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:16px}
+.card{border:1px solid var(--rule);border-radius:12px;padding:18px;background:var(--card)}
+.card.miss{background:var(--soft);border-style:dashed}
+.card h3{font-size:22px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.card h3 small{font:13px Inter,sans-serif;color:var(--mute);white-space:nowrap}
+.card ul{list-style:none;padding:0;margin:12px 0}
+.card li{display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--rule)}
+.card li .t{flex:1}
+.card li .h{color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.st{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap;align-self:flex-start;border:1px solid}
+.st.done{color:var(--ok)}.st.progress{color:var(--teal)}.st.blocked{color:var(--warn)}
+.note{font-size:15px;margin:6px 0}.note b{font-weight:600}
+.stamp{color:var(--mute);font-size:13px;margin-top:4px}
+.late{color:var(--warn);font-weight:600}
+.revs{margin-top:10px;font-size:14px}.revs summary{cursor:pointer;color:var(--teal);font-weight:600;padding:6px 0}
+.rev{border-top:1px dashed var(--rule);padding-top:6px;margin-top:6px;opacity:.85}
+.q{border-left:3px solid var(--teal);background:var(--soft);padding:10px 12px;margin-top:10px;border-radius:0 8px 8px 0;font-size:15px}
+.q.open{border-color:var(--warn)}
+.q .meta{color:var(--mute);font-size:13px}
+.q .a{margin-top:6px}
+.ask textarea{min-height:60px}
+.empty{color:var(--mute);padding:28px;border:1px dashed var(--rule);border-radius:12px;text-align:center}
+.hist .card{margin-bottom:14px}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.live i{width:8px;height:8px;border-radius:50%;background:#7fd19b}.live.off i{background:#f0a37f}
+.export{display:flex;gap:10px;flex-wrap:wrap;align-items:end;padding:16px;border:1px solid var(--rule);border-radius:12px;background:var(--soft);margin-top:32px}
+.export label{margin:0 0 6px}.export input{width:auto}
+.auth{max-width:420px;margin:40px auto}
+.auth .card{padding:24px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--rule);vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td select{width:auto;min-width:150px}
+@media(max-width:600px){.task{grid-template-columns:minmax(0,1fr) 110px 44px}.task .hrs{grid-column:1/3}.task .x{grid-row:1;grid-column:3}.task select{grid-column:2;grid-row:1}
+.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{border:0;padding:3px 0}}
+</style>
+</head>
+<body>
+<header class="mast band"><div class="in">
+  <h1>Daily work log</h1>
+  <p id="lede">Post what you did today. Managers and admins read every entry and can ask questions on it.</p>
+  <div class="who" id="who"></div>
+</div></header>
+
+<!-- sign in / sign up -->
+<section id="authView" class="band" hidden><div class="auth">
+  <div class="card">
+    <h2 id="aTitle">Sign in</h2>
+    <form id="aForm">
+      <div id="aNameRow" hidden><label for="aName">Full name</label><input id="aName" autocomplete="name" autocapitalize="words" spellcheck="false" placeholder="e.g. Ravi Kumar"></div>
+      <div id="aEmailRow"><label for="aEmail" id="aEmailLabel">Email</label><input id="aEmail" autocomplete="username" autocapitalize="off" spellcheck="false" inputmode="email"></div>
+      <div id="aPassRow"><label for="aPass">Password</label><input id="aPass" type="password" autocomplete="current-password"></div>
+      <div id="aPass2Row" hidden><label for="aPass2">Confirm password</label><input id="aPass2" type="password" autocomplete="new-password"></div>
+      <div class="row" style="margin-top:18px"><button class="btn" id="aGo">Sign in</button></div>
+      <p class="msg" id="aMsg"></p>
+    </form>
+    <p class="stamp" id="aHint">Older accounts made with only a name can still type their name here instead of an email.</p>
+    <p class="row" style="font-size:14px">
+      <button class="btn ghost" id="aToSignup" type="button">Create an account</button>
+      <button class="btn ghost" id="aToForgot" type="button">Forgot password?</button>
+      <button class="btn ghost" id="aToSignin" type="button" hidden>Back to sign in</button>
+    </p>
+  </div>
+</div></section>
+
+<!-- waiting for approval -->
+<section id="waitView" class="band" hidden><div class="wrap">
+  <div class="empty" id="waitMsg"></div>
+</div></section>
+
+<!-- older name-only accounts must link and verify an email first -->
+<section id="linkView" class="band" hidden><div class="auth">
+  <div class="card">
+    <h2>Link your email</h2>
+    <p id="lIntro">Before you continue, add your email address to your account. We'll send a link to check it's yours. After that, you sign in with this email, and you can reset your password yourself if you forget it.</p>
+    <form id="lForm">
+      <label for="lEmail">Your email</label><input id="lEmail" autocomplete="email" autocapitalize="off" spellcheck="false" inputmode="email" placeholder="you@company.com">
+      <div class="row" style="margin-top:18px"><button class="btn" id="lGo">Send verification link</button></div>
+    </form>
+    <div id="lSent" hidden>
+      <p>We sent a link to <b id="lTo"></b>. Open it to verify your email (check spam too). This page continues by itself once you have.</p>
+      <div class="row" style="margin-top:14px">
+        <button class="btn" id="lCheck" type="button">I've clicked the link</button>
+        <button class="btn ghost" id="lResend" type="button">Send it again</button>
+        <button class="btn ghost" id="lOther" type="button">Use a different email</button>
+      </div>
+    </div>
+    <p class="msg" id="lMsg"></p>
+  </div>
+</div></section>
+
+<nav class="tabs" id="tabs" role="tablist" hidden></nav>
+
+<main class="band" id="appView" hidden><div class="wrap">
+  <section class="view" id="v-board">
+    <h2>Team board</h2>
+    <p class="sub">Everyone's update for one day. Ask a question on any entry; the employee sees it under Questions for me.</p>
+    <div class="row"><button class="btn ghost" id="bPrev" aria-label="Previous day">‹</button>
+      <input type="date" id="bDate" style="width:auto"><button class="btn ghost" id="bNext" aria-label="Next day">›</button>
+      <button class="btn ghost" id="bToday">Today</button>
+      <span class="live off" id="liveDot"><i></i><span>Connecting…</span></span></div>
+    <div class="stats" id="bStats"></div>
+    <div class="cards" id="bCards"></div>
+    <div class="export">
+      <div><label for="xFrom">Export team logs from</label><input type="date" id="xFrom"></div>
+      <div><label for="xTo">to</label><input type="date" id="xTo"></div>
+      <button class="btn" id="xGo">Download CSV</button><span class="msg" id="xMsg"></span>
+    </div>
+  </section>
+
+  <section class="view" id="v-person">
+    <h2>One person's history</h2>
+    <p class="sub">The last 60 days of updates and every question asked.</p>
+    <label for="pSel">Team member</label><select id="pSel" style="max-width:420px"></select>
+    <div class="hist" id="pList" style="margin-top:20px"></div>
+  </section>
+
+  <section class="view" id="v-open">
+    <h2>Open questions</h2>
+    <p class="sub">Questions still waiting for an answer, oldest first.</p>
+    <div id="oList"></div>
+  </section>
+
+  <section class="view" id="v-team">
+    <h2>Team and access</h2>
+    <p class="sub">New sign-ups wait here until a manager or admin approves them. Approved people join as Employees and can post their own updates. Remove access blocks someone and can be undone. Delete user removes their login for good; their past updates are kept and marked "deleted user".</p>
+    <table class="stack"><thead><tr><th>Name</th><th>Joined</th><th>Status</th><th>Action</th></tr></thead><tbody id="tBody"></tbody></table>
+    <p class="msg" id="tMsg"></p>
+  </section>
+
+  <section class="view" id="v-mine">
+    <h2>My update</h2>
+    <p class="sub">Fill this in before you log off. You can come back and edit any day; earlier versions are kept.</p>
+    <form class="form" id="f">
+      <label for="fDate">Date</label><input type="date" id="fDate" style="max-width:220px">
+      <label>Tasks worked on</label>
+      <div id="fTasks"></div>
+      <button type="button" class="btn ghost" id="fAdd">+ Add task</button>
+      <label for="fBlock">Blockers or help needed</label><textarea id="fBlock" placeholder="Anything slowing you down"></textarea>
+      <label for="fPlan">Plan for tomorrow</label><textarea id="fPlan"></textarea>
+      <div class="row" style="margin-top:18px"><button class="btn" id="fSave">Save update</button><span class="msg" id="fMsg"></span></div>
+    </form>
+  </section>
+
+  <section class="view" id="v-myhist">
+    <h2>My history</h2>
+    <p class="sub">Your last 60 days. Older days stay saved; export a date range to get them.</p>
+    <div class="hist" id="mList"></div>
+    <div class="export">
+      <div><label for="mFrom">Export my logs from</label><input type="date" id="mFrom"></div>
+      <div><label for="mTo">to</label><input type="date" id="mTo"></div>
+      <button class="btn" id="mGo">Download CSV</button><span class="msg" id="mMsg"></span>
+    </div>
+  </section>
+
+  <section class="view" id="v-myq">
+    <h2>Questions for me</h2>
+    <p class="sub">Your manager asked about these entries. Reply here.</p>
+    <div id="qList"></div>
+  </section>
+</div></main>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
